@@ -1,5 +1,5 @@
 services:
-  polaris:
+  habbinho-emulator:
     build:
       context: ${EMULATOR_SOURCE_DIR:-../habbinho-emulator}
     develop:
@@ -10,6 +10,6 @@ services:
             - target/
         - action: rebuild
           path: "${EMULATOR_SOURCE_DIR:-../habbinho-emulator}/config example/config.ini.example"
-  client:
+  habbinho-client:
     build:
       context: ${CLIENT_SOURCE_DIR:-../habbinho-client}

@@ -69,7 +69,7 @@ Na primeira subida, prepare os serviços internos antes de expor o Caddy.
 
 ```sh
 export HOTEL_MODE=prod HOTEL_ENV_FILE=/etc/habbinho/prod.env
-./scripts/dev up db polaris client
+./scripts/dev up db habbinho-emulator habbinho-client
 ./scripts/dev compose exec db mariadb -u polaris -p habbo
 ```
 
@@ -86,7 +86,7 @@ ON DUPLICATE KEY UPDATE `value` = VALUES(`value`);
 Se a sub-rede se sobrepuser a uma rede da VM, ajuste `HOTEL_SUBNET`, `HOTEL_DYNAMIC_RANGE` e `HOTEL_PROXY_IP` no `prod.env` antes da primeira subida. Reserve o IP do Caddy fora da faixa dinâmica do Compose e use o IP escolhido no SQL. Reinicie o Polaris, suba o edge e rode o smoke.
 
 ```sh
-./scripts/dev compose restart polaris
+./scripts/dev compose restart habbinho-emulator
 make up
 ./scripts/smoke https://hotel.exemplo
 ```

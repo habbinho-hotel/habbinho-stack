@@ -318,7 +318,7 @@ echo "[5/7] Waiting for Polar emulator to load..."
 
 # Wait up to 5 minutes for Polar to load
 for i in $(seq 1 30); do
-  if docker compose logs polaris 2>&1 | grep -q 'Polaris has successfully loaded'; then
+  if docker compose logs habbinho-emulator 2>&1 | grep -q 'Polaris has successfully loaded'; then
     echo "  [ok] Polar emulator loaded successfully!"
     break
   fi
@@ -326,7 +326,7 @@ for i in $(seq 1 30); do
 done
 
 # Check if we found it
-if docker compose logs polaris 2>&1 | grep -q 'Polaris has successfully loaded'; then
+if docker compose logs habbinho-emulator 2>&1 | grep -q 'Polaris has successfully loaded'; then
   echo "  [ok] Polar emulator loaded successfully!"
 else
   echo "  [warn] Polar still starting (may still work)"
@@ -343,14 +343,14 @@ echo "[6/7] Verifying setup..."
 sleep 3
 
 # Check client configs are generated
-if docker compose exec -T client ls /usr/share/nginx/html/configuration/renderer-config.json >/dev/null 2>&1; then
+if docker compose exec -T habbinho-client ls /usr/share/nginx/html/configuration/renderer-config.json >/dev/null 2>&1; then
   echo "  [ok] renderer-config.json generated"
 else
   echo "  [warn] renderer-config.json not yet generated, waiting..."
   sleep 5
 fi
 
-if docker compose exec -T client sh -c '
+if docker compose exec -T habbinho-client sh -c '
   wget -q -O /dev/null http://127.0.0.1/gamedata/config/FigureData.json &&
   wget -q -O /dev/null http://127.0.0.1/gamedata/config/UITexts.jsonc
 '; then

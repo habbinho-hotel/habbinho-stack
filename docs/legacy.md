@@ -2,7 +2,7 @@
 
 Este guia cobre `docker-compose.yml` e `setup.sh` a partir da raiz do `hotel-stack`. Para novas instalações, veja o [fluxo de imagens e gamedata revisado](../README.md).
 
-Três containers: **db** (MariaDB 11.4), **polaris** (emulador, Java 25) e **client** (Octane buildado, servido pelo nginx).
+Três containers: **db** (MariaDB 11.4), **habbinho-emulator** (Polaris, Java 25) e **habbinho-client** (Octane buildado, servido pelo nginx).
 Fica de fora tudo o que o All-in-1 Manager instala além disso: Traefik, NGINX no host, PHP, CMS, Gitea, Fail2Ban etc.
 
 ## Subir
@@ -12,6 +12,15 @@ Fica de fora tudo o que o All-in-1 Manager instala além disso: Traefik, NGINX n
 ```
 
 Abra `http://localhost:8080`. Na primeira subida o Polaris cria o schema sozinho (migrations automáticas), então não precisa importar SQL.
+
+Se você já tinha esta stack rodando antes da renomeação dos serviços, atualize os containers uma vez:
+
+```bash
+docker compose down --remove-orphans
+./setup.sh
+```
+
+Isso recria os containers com os nomes novos e mantém os volumes de dados. Não acrescente `-v`.
 
 ## Assets (obrigatório para o cliente carregar)
 
@@ -59,8 +68,8 @@ docker compose exec db sh -c 'mariadb -uroot -p"$MARIADB_ROOT_PASSWORD" "$MARIAD
 
 ```bash
 docker compose ps                      # estado e healthchecks
-docker compose logs -f polaris
-docker compose restart polaris
+docker compose logs -f habbinho-emulator
+docker compose restart habbinho-emulator
 docker compose down                    # para tudo (dados ficam nos volumes)
 docker compose down -v                 # apaga também banco e segredos
 ```
@@ -80,6 +89,6 @@ No `.env`: `HOTEL_HOST=<IP da máquina>` e `BIND_ADDR=0.0.0.0`; depois `docker c
 ## O que ficou de fora de propósito
 
 - **Câmera e emblemas de grupo gerados pelo emulador**: precisam de chaves em `emulator_settings` e de uma pasta compartilhada de escrita entre emulador e nginx.
-- **HTTPS / domínio / Cloudflare**: no instalador isso é o Traefik. Para produção, ponha um proxy reverso na frente da porta do `client` e do `polaris` (`/ws` e `/api`) e ajuste `ws.whitelist` no banco.
+- **HTTPS / domínio / Cloudflare**: no instalador isso é o Traefik. Para produção, ponha um proxy reverso na frente da porta do `habbinho-client` e do `habbinho-emulator` (`/ws` e `/api`) e ajuste `ws.whitelist` no banco.
 - **CMS** (AtomCMS, EpicNext): a tela de registro/login do próprio Octane já basta para testar.
 - A porta do jogo `3000` (TCP legado) não é publicada; o Octane usa só o WebSocket em `2096`.

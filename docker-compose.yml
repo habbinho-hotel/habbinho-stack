@@ -23,7 +23,7 @@ services:
       start_period: 30s
 
   # Emulador (Java 25). Na primeira subida cria o schema sozinho (migrations automáticas).
-  polaris:
+  habbinho-emulator:
     build:
       context: .
       dockerfile: docker/polaris/Dockerfile
@@ -53,7 +53,7 @@ services:
       start_period: 180s
 
   # Cliente Octane (build estático) + gamedata servidos pelo nginx.
-  client:
+  habbinho-client:
     build:
       context: .
       dockerfile: docker/client/Dockerfile
