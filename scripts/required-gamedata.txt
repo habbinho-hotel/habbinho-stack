@@ -1,0 +1,4 @@
+config/FigureData.json
+config/UITexts.jsonc
+furniture/landscape.hab
+furniture/bonusbag20_2.hab

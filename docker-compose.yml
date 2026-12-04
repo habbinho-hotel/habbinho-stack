@@ -42,7 +42,12 @@ services:
       TZ: ${TZ:-UTC}
     volumes:
       - polaris-data:/data # segredos gerados no primeiro start
-      - ./gamedata:/var/www/gamedata:ro
+      - type: bind
+        source: ./gamedata
+        target: /var/www/gamedata
+        read_only: true
+        bind:
+          create_host_path: false
     ports:
       - "${BIND_ADDR:-127.0.0.1}:${EMU_PORT:-2096}:2096" # WebSocket + API HTTP usados pelo cliente
     healthcheck:
@@ -63,7 +68,12 @@ services:
       PUBLIC_WS_URL: ws://${HOTEL_HOST:-localhost}:${EMU_PORT:-2096}
       PUBLIC_API_URL: http://${HOTEL_HOST:-localhost}:${EMU_PORT:-2096}
     volumes:
-      - ./gamedata:/usr/share/nginx/gamedata:ro
+      - type: bind
+        source: ./gamedata
+        target: /usr/share/nginx/gamedata
+        read_only: true
+        bind:
+          create_host_path: false
     ports:
       - "${BIND_ADDR:-127.0.0.1}:${HTTP_PORT:-8080}:80"
 

@@ -28,6 +28,7 @@ habbinho-hotel/
 ```
 
 A partir do `hotel-stack`, aponte para um pack já extraído que você tem autorização para usar. Mantenha `GAMEDATA_DIR` no ambiente da sessão para os demais comandos.
+O mesmo diretório é montado no Octane e no Polaris. Antes de subir, o script verifica os [arquivos necessários](scripts/required-gamedata.txt), incluindo os dois bundles de móveis usados na tela inicial.
 
 ```sh
 export GAMEDATA_DIR=/caminho/do/pack-revisado

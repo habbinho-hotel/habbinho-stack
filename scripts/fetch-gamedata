@@ -3,6 +3,7 @@ set -euo pipefail
 umask 022
 
 dest=${1:?informe o diretório de destino}
+check_gamedata="$(dirname -- "${BASH_SOURCE[0]}")/check-gamedata"
 cache=$(dirname "$dest")
 mkdir -p "$cache"
 exec 9>"$cache/.lock"
@@ -10,6 +11,7 @@ flock 9
 
 if [[ -e $dest || -L $dest ]]; then
   if [[ -f $dest/.pack.sha256 && $(cat "$dest/.pack.sha256") == "$GAMEDATA_SHA256" ]]; then
+    bash "$check_gamedata" "$dest"
     exit 0
   fi
   printf 'Cache existente sem o SHA-256 esperado: %s\n' "$dest" >&2
@@ -50,10 +52,7 @@ with tarfile.open(archive, "r:gz") as package:
         else:
             sys.exit(f"Tipo de arquivo inválido no gamedata: {member.name}")
 
-for filename in ("FigureData.json", "UITexts.jsonc"):
-    path = Path(output, "config", filename)
-    if not path.is_file() or not path.stat().st_size:
-        sys.exit(f"Arquivo obrigatório ausente no gamedata: config/{filename}")
 PY
+bash "$check_gamedata" "$pack"
 printf '%s\n' "$GAMEDATA_SHA256" > "$pack/.pack.sha256"
 mv -T -- "$pack" "$dest"

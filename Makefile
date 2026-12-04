@@ -10,7 +10,7 @@ build:
 	HOTEL_MODE=local ./scripts/dev build
 
 watch:
-	HOTEL_MODE=local ./scripts/dev compose watch --no-up polaris
+	HOTEL_MODE=local ./scripts/dev compose watch --no-up habbinho-emulator
 
 assets:
 	./scripts/dev assets

@@ -1,0 +1,12 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+gamedata_dir=${1:?informe o diretório de gamedata}
+missing=0
+while IFS= read -r entry; do
+  if [[ ! -f $gamedata_dir/$entry || ! -s $gamedata_dir/$entry ]]; then
+    printf 'Arquivo obrigatório ausente ou vazio no gamedata: %s/%s\n' "$gamedata_dir" "$entry" >&2
+    missing=1
+  fi
+done < "$(dirname -- "${BASH_SOURCE[0]}")/required-gamedata.txt"
+exit "$missing"

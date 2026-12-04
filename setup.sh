@@ -126,14 +126,6 @@ if [ -d "$NITRO_ASSETS_DIR" ] || {
       [ -f "$f" ] && cp -f "$f" "gamedata/effect/$(basename "$f" .nitro).hab"
     done
   fi
-  # Móveis: hardlink por .hab para não duplicar ~260 MB (fallback: copia)
-  if [ -d gamedata/furniture/nitro ]; then
-    for f in gamedata/furniture/nitro/*.nitro; do
-      [ -f "$f" ] || continue
-      dst="gamedata/furniture/$(basename "$f" .nitro).hab"
-      ln -f "$f" "$dst" 2>/dev/null || cp -f "$f" "$dst"
-    done
-  fi
   # c_images (reception, navigator, events...) usa o mesmo conteúdo de images
   mkdir -p gamedata/c_images
   cp -rn gamedata/images/. gamedata/c_images/ 2>/dev/null || true
@@ -141,7 +133,7 @@ if [ -d "$NITRO_ASSETS_DIR" ] || {
   if [ ! -e gamedata/icons ] && [ ! -L gamedata/icons ]; then
     ln -s furniture/icons gamedata/icons
   fi
-  echo "  [nitro-assets] .hab de roupas/efeitos/móveis e c_images prontos"
+  echo "  [nitro-assets] .hab de roupas/efeitos e c_images prontos"
 
   # Copiar imagens completas
   if [ -d "$NITRO_ASSETS_DIR/images" ]; then
@@ -281,21 +273,29 @@ if [ "${HABBO_ASSETS:-0}" = "1" ]; then
     rm -f "$tmpclass"
     echo "  [habboassets] móveis em gamedata/furniture/nitro/"
 
-    # Renomeia .nitro -> .hab para o cliente reconhecer (sem sobrescrever .hab existentes)
-    if [ -d gamedata/furniture/nitro ]; then
-      mkdir -p gamedata/furniture
-      for f in gamedata/furniture/nitro/*.nitro; do
-        [ -f "$f" ] || continue
-        dst="gamedata/furniture/$(basename "$f" .nitro).hab"
-        [ -f "$dst" ] || cp -n "$f" "$dst" 2>/dev/null || true
-      done
-      echo "  [habboassets] .nitro renomeados para .hab em gamedata/furniture/"
-    fi
   else
     echo "  [habboassets] HABBO_API_TOKEN não definido — móveis pulados"
   fi
 fi
 
+# Instala os bundles do Octane antes de preencher lacunas com o pack Nitro.
+mkdir -p gamedata/furniture
+for name in landscape bonusbag20_2; do
+  src="habbinho-client/gamedata/furniture/$name.hab"
+  dst="gamedata/furniture/$name.hab"
+  if [[ ! -s $dst && -s $src ]]; then
+    cp -- "$src" "$dst"
+  fi
+done
+
+# Gera os caminhos .hab depois de todas as importações, preservando arquivos existentes.
+for src in gamedata/furniture/nitro/*.nitro; do
+  [[ -s $src ]] || continue
+  dst="gamedata/furniture/$(basename "$src" .nitro).hab"
+  [[ -s $dst ]] && continue
+  ln -- "$src" "$dst" 2>/dev/null || cp -- "$src" "$dst"
+done
+bash scripts/check-gamedata gamedata
 echo "  [ok] gamedata/ pronto"
 
 # ==========================================
