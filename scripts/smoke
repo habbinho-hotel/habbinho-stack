@@ -3,19 +3,52 @@ set -euo pipefail
 
 url=${1:-http://localhost:8080}
 url=${url%/}
-curl --fail --silent --show-error --max-time 10 --retry 8 --retry-connrefused --retry-delay 2 \
-  "$url/api/health" | python3 -c 'import json, sys; sys.exit(json.load(sys.stdin).get("status") != "ok")'
-config=$(curl --fail --silent --show-error --max-time 10 "$url/configuration/renderer-config.json")
+fetch() {
+  curl --fail --silent --show-error --max-time 10 "$@"
+}
+fetch --retry 8 --retry-connrefused --retry-delay 2 "$url/api/health" |
+  python3 -c 'import json, sys; sys.exit(json.load(sys.stdin).get("status") != "ok")'
+fetch --retry 4 --retry-connrefused --retry-delay 1 "$url/configuration/bootstrap.js" --output /dev/null
+fetch "$url/configuration/asset-loader.js" --output /dev/null
+
+legacy_config=false
+if config=$(curl --fail --silent --max-time 10 "$url/configuration/config/server.jsonc"); then
+  fetch "$url/configuration/config.jsonc" --output /dev/null
+else
+  legacy_config=true
+  config=$(fetch "$url/configuration/renderer-config.json")
+fi
 ws_url="${url/http/ws}/ws"
 python3 -c '
-import json, sys
-config = json.load(sys.stdin)
+import json, re, sys
+
+source = sys.stdin.read()
+def keep_strings(match):
+    return match[1] or ""
+
+if sys.argv[3] == "false":
+    source = re.sub(r"(\"(?:[^\"\\]|\\.)*\")|//[^\r\n]*|/\*[\s\S]*?\*/", keep_strings, source)
+    source = re.sub(r"(\"(?:[^\"\\]|\\.)*\")|,(?=\s*[}\]])", keep_strings, source)
+config = json.loads(source)
 for key, value in (("socket.url", sys.argv[1]), ("api.url", sys.argv[2])):
     if config.get(key) != value:
         sys.exit(f"URL incorreta para {key}; esperado {value}")
-' "$ws_url" "$url" <<< "$config"
+' "$ws_url" "$url" "$legacy_config" <<< "$config"
+
+if [[ $legacy_config == false ]]; then
+  # O Polaris responde com o código JSON de sessão ausente.
+  profile=$(curl --silent --show-error --max-time 10 --write-out $'\n%{http_code}' \
+    "$url/profile-images/options")
+  python3 -c '
+import json, sys
+body, status = sys.stdin.read().strip().rsplit("\n", 1)
+if status != "401" or json.loads(body).get("code") != "unauthorized":
+    sys.exit("A rota /profile-images/options não retornou a resposta esperada do Polaris")
+' <<< "$profile"
+  printf 'Rota de imagens de perfil disponível em %s\n' "$url"
+fi
 while IFS= read -r entry; do
-  curl --fail --silent --show-error --max-time 10 --output /dev/null "$url/gamedata/$entry"
+  fetch --output /dev/null "$url/gamedata/$entry"
 done < "$(dirname -- "${BASH_SOURCE[0]}")/required-gamedata.txt"
 
 status=0
@@ -28,4 +61,4 @@ if [[ $http_code != 101 || ( $status != 0 && $status != 28 ) ]]; then
   printf 'O upgrade WebSocket em /ws retornou HTTP %s (curl %s).\n' "$http_code" "$status" >&2
   exit 1
 fi
-printf 'API, configuração Octane, assets e upgrade WebSocket disponíveis em %s\n' "$url"
+printf 'API, bootstrap Octane, assets e upgrade WebSocket disponíveis em %s\n' "$url"

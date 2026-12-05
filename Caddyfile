@@ -1,5 +1,5 @@
 {$HOTEL_SITE} {
-    @emulator path /ws /api /api/*
-    reverse_proxy @emulator habbinho-emulator:2096
-    reverse_proxy habbinho-client:80
+	@emulator path /ws /api /api/* /profile-images/* /nitro-sec/bootstrap /nitro-sec/file
+	reverse_proxy @emulator habbinho-emulator:2096
+	reverse_proxy habbinho-client:80
 }

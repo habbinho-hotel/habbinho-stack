@@ -4,7 +4,7 @@ Este repositório reúne o Octane, o Polaris e o pack de gamedata para desenvolv
 
 ## Subir a release
 
-Use Linux ou WSL com Docker Compose 2.24.4 ou superior, Make, curl, OpenSSL, Python 3 e as ferramentas GNU `flock` e `sha256sum`. Rode os comandos na raiz do `hotel-stack`.
+Use Linux ou WSL com Docker Compose 2.24.4 ou superior, Make, curl, OpenSSL, Python 3 e as ferramentas GNU `flock` e `sha256sum`. Rode os comandos na raiz do `habbinho-stack`.
 
 ```sh
 make up
@@ -21,13 +21,13 @@ Clone os quatro repositórios em diretórios irmãos.
 
 ```text
 habbinho-hotel/
-├── hotel-stack/
+├── habbinho-stack/
 ├── habbinho-client/
 ├── habbinho-emulator/
-└── hotel-gamedata/
+└── habbinho-gamedata/
 ```
 
-A partir do `hotel-stack`, aponte para um pack já extraído que você tem autorização para usar. Mantenha `GAMEDATA_DIR` no ambiente da sessão para os demais comandos.
+A partir do `habbinho-stack`, aponte para um pack já extraído que você tem autorização para usar. Mantenha `GAMEDATA_DIR` no ambiente da sessão para os demais comandos.
 O mesmo diretório é montado no Octane e no Polaris. Antes de subir, o script verifica os [arquivos necessários](scripts/required-gamedata.txt), incluindo os dois bundles de móveis usados na tela inicial.
 
 ```sh
@@ -39,18 +39,20 @@ make watch  # recompila e recria só o Polaris ao alterar o código Java
 
 `make build` constrói as duas imagens locais. Use `./scripts/dev compose` para os subcomandos do Compose e `HOTEL_MODE=local` para selecionar os containers das fontes. Se o hotel legado estiver usando a porta 8080, crie um arquivo a partir de `.env.runtime.example`, gere senhas próprias e ajuste `HTTP_BIND`, `PUBLIC_URL` e `PUBLIC_WS_URL` para outra porta. Passe o caminho em `HOTEL_ENV_FILE`. Use `make smoke` na porta padrão ou `./scripts/smoke http://localhost:8081` na outra porta.
 
-Para HMR, [siga o README do client](https://github.com/habbinho-hotel/habbinho-client). Use Vite na porta 5173, encaminhe a API para `http://127.0.0.1:8080` e configure o WebSocket do jogo como `ws://localhost:8080/ws`. A API e o WS chegam ao Polaris via Caddy. O Java usa JDK 25 e Maven Wrapper. Consulte o README do emulador para os testes de código e o harness de integração.
+Para HMR, [siga o README do client](https://github.com/habbinho-hotel/habbinho-client). Use Vite na porta 5173, encaminhe a API para `http://127.0.0.1:8080` e configure o WebSocket do jogo como `ws://localhost:8080/ws`. A API, o WS e as imagens de perfil chegam ao Polaris via Caddy. O Java usa JDK 25 e Maven Wrapper. Consulte o README do emulador para os testes de código e o harness de integração.
 
 Para sincronizar o fork do Polaris, adicione `https://github.com/duckietm/Polaris-Emulator.git` como remoto `upstream` uma vez. Em clone raso, obtenha o histórico com `git fetch --unshallow origin`. Faça `git fetch upstream` e `git merge upstream/main` numa branch de integração, rode `./mvnw -B verify` em `Emulator/` e promova por PR.
 
 ## Promover uma combinação
 
-1. Depois da CI dos componentes, publique as imagens `linux/amd64` e `linux/arm64` com tags `image-vX.Y.Z`. Confira os digests dos índices multiarch no GHCR. Revise as licenças dos arquivos embarcados antes de publicar a imagem web.
-2. Gere o pacote com o [empacotador do gamedata](https://github.com/habbinho-hotel/hotel-gamedata) a partir de um diretório de staging revisado. Publique `gamedata.tar.gz` numa Release imutável, com o SHA-256. O pacote precisa ser autorizado para uso e redistribuição. O snapshot histórico requer auditoria antes de qualquer publicação nova.
+1. Prepare o pack a partir de um diretório de staging revisado. Publique `gamedata.tar.gz` numa Release imutável, com o SHA-256. O pacote precisa ser autorizado para uso e redistribuição. O snapshot histórico requer auditoria antes de qualquer publicação nova. [Empacotador do gamedata](https://github.com/habbinho-hotel/habbinho-gamedata)
+2. Depois da CI dos componentes, publique as imagens `linux/amd64` e `linux/arm64` com tags `image-vX.Y.Z`. Confira os digests dos índices multiarch no GHCR. Revise as licenças dos arquivos embarcados antes de publicar a imagem web.
 3. Abra um PR atualizando `release.env`. Use `ghcr.io/habbinho-hotel/habbinho-client:image-vX.Y.Z@sha256:…` e o equivalente do emulador. Use uma versão nova de gamedata a cada alteração de bytes.
 4. Rode o smoke e confira no navegador cadastro ou login, entrada em quarto, avatar, inventário e requests de assets. Valide migrations em banco vazio e numa cópia do banco anterior. Use como referências os contratos em `habbinho-emulator/protocol/`, `client.release.allowed` no banco e a configuração do Octane. Marque o commit do stack com uma tag depois da validação. A CI no stack cobre API, configuração, assets e handshake WS.
 
 Mantenha o release anterior disponível para rollback. Configure revalidação de cache em `/gamedata/` e troque para URLs versionadas antes de habilitar cache imutável.
+
+As revisões, os testes e a ordem de recuperação da combinação atual estão no [registro da integração de 5 de dezembro de 2026](docs/integracao-2026-12-05.md).
 
 ## Deploy do MVP
 
