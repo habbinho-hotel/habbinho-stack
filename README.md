@@ -4,7 +4,7 @@ Este repositório reúne o Octane, o Polaris e o pack de gamedata para desenvolv
 
 ## Subir a release
 
-Use Linux ou WSL com Docker Compose 2.24.4 ou superior, Make, curl, OpenSSL, Python 3 e as ferramentas GNU `flock` e `sha256sum`. Rode os comandos na raiz do `habbinho-stack`.
+Use Linux ou WSL com Docker Compose 2.24.4 ou superior, Make, curl, OpenSSL, Python 3 e as ferramentas GNU `flock` e `sha256sum`. Rode os comandos na raiz do `hotel`.
 
 ```sh
 make up
@@ -21,13 +21,13 @@ Clone os quatro repositórios em diretórios irmãos.
 
 ```text
 habbinho-hotel/
-├── habbinho-stack/
-├── habbinho-client/
-├── habbinho-emulator/
-└── habbinho-gamedata/
+├── hotel/
+├── client/
+├── emulator/
+└── gamedata/
 ```
 
-A partir do `habbinho-stack`, aponte para um pack já extraído que você tem autorização para usar. Mantenha `GAMEDATA_DIR` no ambiente da sessão para os demais comandos.
+A partir do `hotel`, aponte para um pack já extraído que você tem autorização para usar. Mantenha `GAMEDATA_DIR` no ambiente da sessão para os demais comandos.
 O mesmo diretório é montado no Octane e no Polaris. Antes de subir, o script verifica os [arquivos necessários](scripts/required-gamedata.txt), incluindo os dois bundles de móveis usados na tela inicial.
 
 ```sh
@@ -39,16 +39,16 @@ make watch  # recompila e recria só o Polaris ao alterar o código Java
 
 `make build` constrói as duas imagens locais. Use `./scripts/dev compose` para os subcomandos do Compose e `HOTEL_MODE=local` para selecionar os containers das fontes. Se o hotel legado estiver usando a porta 8080, crie um arquivo a partir de `.env.runtime.example`, gere senhas próprias e ajuste `HTTP_BIND`, `PUBLIC_URL` e `PUBLIC_WS_URL` para outra porta. Passe o caminho em `HOTEL_ENV_FILE`. Use `make smoke` na porta padrão ou `./scripts/smoke http://localhost:8081` na outra porta.
 
-Para HMR, [siga o README do client](https://github.com/habbinho-hotel/habbinho-client). Use Vite na porta 5173, encaminhe a API para `http://127.0.0.1:8080` e configure o WebSocket do jogo como `ws://localhost:8080/ws`. A API, o WS e as imagens de perfil chegam ao Polaris via Caddy. O Java usa JDK 25 e Maven Wrapper. Consulte o README do emulador para os testes de código e o harness de integração.
+Para HMR, [siga o README do client](https://github.com/habbinho-hotel/client). Use Vite na porta 5173, encaminhe a API para `http://127.0.0.1:8080` e configure o WebSocket do jogo como `ws://localhost:8080/ws`. A API, o WS e as imagens de perfil chegam ao Polaris via Caddy. O Java usa JDK 25 e Maven Wrapper. Consulte o README do emulador para os testes de código e o harness de integração.
 
 Para sincronizar o fork do Polaris, adicione `https://github.com/duckietm/Polaris-Emulator.git` como remoto `upstream` uma vez. Em clone raso, obtenha o histórico com `git fetch --unshallow origin`. Faça `git fetch upstream` e `git merge upstream/main` numa branch de integração, rode `./mvnw -B verify` em `Emulator/` e promova por PR.
 
 ## Promover uma combinação
 
-1. Prepare o pack a partir de um diretório de staging revisado. Publique `gamedata.tar.gz` numa Release imutável, com o SHA-256. O pacote precisa ser autorizado para uso e redistribuição. O snapshot histórico requer auditoria antes de qualquer publicação nova. [Empacotador do gamedata](https://github.com/habbinho-hotel/habbinho-gamedata)
+1. Prepare o pack a partir de um diretório de staging revisado. Publique `gamedata.tar.gz` numa Release imutável, com o SHA-256. O pacote precisa ser autorizado para uso e redistribuição. O snapshot histórico requer auditoria antes de qualquer publicação nova. [Empacotador do gamedata](https://github.com/habbinho-hotel/gamedata)
 2. Depois da CI dos componentes, publique as imagens `linux/amd64` e `linux/arm64` com tags `image-vX.Y.Z`. Confira os digests dos índices multiarch no GHCR. Revise as licenças dos arquivos embarcados antes de publicar a imagem web.
-3. Abra um PR atualizando `release.env`. Use `ghcr.io/habbinho-hotel/habbinho-client:image-vX.Y.Z@sha256:…` e o equivalente do emulador. Use uma versão nova de gamedata a cada alteração de bytes.
-4. Rode o smoke e confira no navegador cadastro ou login, entrada em quarto, avatar, inventário e requests de assets. Valide migrations em banco vazio e numa cópia do banco anterior. Use como referências os contratos em `habbinho-emulator/protocol/`, `client.release.allowed` no banco e a configuração do Octane. Marque o commit do stack com uma tag depois da validação. A CI no stack cobre API, configuração, assets e handshake WS.
+3. Abra um PR atualizando `release.env`. Use `ghcr.io/habbinho-hotel/client:image-vX.Y.Z@sha256:…` e o equivalente do emulador. Use uma versão nova de gamedata a cada alteração de bytes.
+4. Rode o smoke e confira no navegador cadastro ou login, entrada em quarto, avatar, inventário e requests de assets. Valide migrations em banco vazio e numa cópia do banco anterior. Use como referências os contratos em `emulator/protocol/`, `client.release.allowed` no banco e a configuração do Octane. Marque o commit do stack com uma tag depois da validação. A CI no stack cobre API, configuração, assets e handshake WS.
 
 Mantenha o release anterior disponível para rollback. Configure revalidação de cache em `/gamedata/` e troque para URLs versionadas antes de habilitar cache imutável.
 
@@ -72,7 +72,7 @@ Na primeira subida, prepare os serviços internos antes de expor o Caddy.
 
 ```sh
 export HOTEL_MODE=prod HOTEL_ENV_FILE=/etc/habbinho/prod.env
-./scripts/dev up db habbinho-emulator habbinho-client
+./scripts/dev up db emulator client
 ./scripts/dev compose exec db mariadb -u polaris -p habbo
 ```
 
@@ -89,7 +89,7 @@ ON DUPLICATE KEY UPDATE `value` = VALUES(`value`);
 Se a sub-rede se sobrepuser a uma rede da VM, ajuste `HOTEL_SUBNET`, `HOTEL_DYNAMIC_RANGE` e `HOTEL_PROXY_IP` no `prod.env` antes da primeira subida. Reserve o IP do Caddy fora da faixa dinâmica do Compose e use o IP escolhido no SQL. Reinicie o Polaris, suba o edge e rode o smoke.
 
 ```sh
-./scripts/dev compose restart habbinho-emulator
+./scripts/dev compose restart emulator
 make up
 ./scripts/smoke https://hotel.exemplo
 ```

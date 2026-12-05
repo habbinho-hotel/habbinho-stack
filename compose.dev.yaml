@@ -1,15 +1,15 @@
 services:
-  habbinho-emulator:
+  emulator:
     build:
-      context: ${EMULATOR_SOURCE_DIR:-../habbinho-emulator}
+      context: ${EMULATOR_SOURCE_DIR:-../emulator}
     develop:
       watch:
         - action: rebuild
-          path: ${EMULATOR_SOURCE_DIR:-../habbinho-emulator}/Emulator
+          path: ${EMULATOR_SOURCE_DIR:-../emulator}/Emulator
           ignore:
             - target/
         - action: rebuild
-          path: "${EMULATOR_SOURCE_DIR:-../habbinho-emulator}/config example/config.ini.example"
-  habbinho-client:
+          path: "${EMULATOR_SOURCE_DIR:-../emulator}/config example/config.ini.example"
+  client:
     build:
-      context: ${CLIENT_SOURCE_DIR:-../habbinho-client}
+      context: ${CLIENT_SOURCE_DIR:-../client}

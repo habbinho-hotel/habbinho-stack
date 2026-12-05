@@ -54,8 +54,8 @@ if [[ $mode == local ]]; then
   fi
 elif [[ $action != assets ]]; then
   image_ref='(:[a-zA-Z0-9_.-]+)?@sha256:[0-9a-f]{64}'
-  if ! [[ ${CLIENT_IMAGE:-} =~ ^ghcr\.io/habbinho-hotel/habbinho-client${image_ref}$ &&
-          ${POLARIS_IMAGE:-} =~ ^ghcr\.io/habbinho-hotel/habbinho-emulator${image_ref}$ ]]; then
+  if ! [[ ${CLIENT_IMAGE:-} =~ ^ghcr\.io/habbinho-hotel/client${image_ref}$ &&
+          ${POLARIS_IMAGE:-} =~ ^ghcr\.io/habbinho-hotel/emulator${image_ref}$ ]]; then
     fail 'Preencha os digests do GHCR em release.env. Para testar as fontes com um pack revisado, use GAMEDATA_DIR=/caminho make local.'
   fi
 fi

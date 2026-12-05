@@ -9,7 +9,7 @@
 gamedata
 .cache
 polaris-emulator
-habbinho-emulator/Database
-habbinho-emulator/Assets
-habbinho-emulator/docs
-habbinho-emulator/e2e
+emulator/Database
+emulator/Assets
+emulator/docs
+emulator/e2e

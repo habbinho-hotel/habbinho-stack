@@ -2,8 +2,8 @@
 .env
 gamedata/
 /.cache/
-/habbinho-client/
-/habbinho-emulator/
+/client/
+/emulator/
 /.env.hotel
 /.env.hotel.*
 /.backups/

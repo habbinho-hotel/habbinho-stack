@@ -16,7 +16,7 @@ O cliente parte de `dev`, um commit à frente de `main`, para herdar o retry do 
 
 O stack parte do commit local que valida e prepara os bundles essenciais. O Caddy encaminha `/profile-images/*` e os dois endpoints do modo seguro do Nitro ao Polaris. O Vite encaminha essas rotas no desenvolvimento. O container grava as imagens de perfil em `/data/profile-images` por padrão. O smoke reconhece os formatos original e atual de configuração, verifica os scripts de bootstrap e confirma que o Polaris responde à rota de opções de perfil.
 
-Os 65.119 assets do checkout de `habbinho-gamedata` têm os mesmos modos e blobs do pack do cliente de partida. O pack versionado cobre os bundles de roupa e sons usados na validação. A procedência e a etapa de revisão para redistribuição constam em `PROVENANCE.md` e no README do pack. A validação monta o checkout em modo somente leitura nos dois containers.
+Os 65.119 assets do checkout de `gamedata` têm os mesmos modos e blobs do pack do cliente de partida. O pack versionado cobre os bundles de roupa e sons usados na validação. A procedência e a etapa de revisão para redistribuição constam em `PROVENANCE.md` e no README do pack. A validação monta o checkout em modo somente leitura nos dois containers.
 
 ## Combinações validadas
 

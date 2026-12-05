@@ -1,8 +1,8 @@
 services:
-  habbinho-emulator:
+  emulator:
     environment:
       HOTEL_PUBLIC_URL: ${PUBLIC_URL:?configure a URL HTTPS em produção}
-  habbinho-client:
+  client:
     environment:
       PUBLIC_URL: ${PUBLIC_URL:?configure a URL HTTPS em produção}
       PUBLIC_API_URL: ${PUBLIC_URL:?configure a URL HTTPS em produção}

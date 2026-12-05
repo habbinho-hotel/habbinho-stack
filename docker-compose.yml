@@ -1,4 +1,4 @@
-# Hotel (Polaris + habbinho-client) só com o essencial: banco, emulador e cliente web.
+# Hotel (Polaris + client) só com o essencial: banco, emulador e cliente web.
 # Uso: ./setup.sh && docker compose build && docker compose up -d
 name: hotel
 
@@ -23,7 +23,7 @@ services:
       start_period: 30s
 
   # Emulador (Java 25). Na primeira subida cria o schema sozinho (migrations automáticas).
-  habbinho-emulator:
+  emulator:
     build:
       context: .
       dockerfile: docker/polaris/Dockerfile
@@ -58,7 +58,7 @@ services:
       start_period: 180s
 
   # Cliente Octane (build estático) + gamedata servidos pelo nginx.
-  habbinho-client:
+  client:
     build:
       context: .
       dockerfile: docker/client/Dockerfile

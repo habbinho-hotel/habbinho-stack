@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
-# Install script for Hotel (habbinho-emulator + habbinho-client) with nitro-assets integration
+# Install script for Hotel (emulator + client) with nitro-assets integration
 
 set -euo pipefail
 cd "$(dirname "$0")"
 
 echo "========================================="
-echo "  Hotel (habbinho-emulator + habbinho-client) Installation"
+echo "  Hotel (emulator + client) Installation"
 echo "========================================="
 
 # ==========================================
@@ -24,8 +24,8 @@ clone() {
   fi
 }
 
-clone habbinho-emulator git@github.com:habbinho-hotel/habbinho-emulator.git
-clone habbinho-client  git@github.com:habbinho-hotel/habbinho-client.git
+clone emulator git@github.com:habbinho-hotel/emulator.git
+clone client  git@github.com:habbinho-hotel/client.git
 
 echo "  [ok] Todos os repositórios clonados (ou já existiam)"
 
@@ -62,17 +62,17 @@ mkdir -p gamedata/config gamedata/images gamedata/c_images/groupbadge/badgeparts
 
 # O Octane precisa desses textos para concluir a inicialização depois do login.
 if [ ! -e gamedata/config/UITexts.jsonc ]; then
-  cp habbinho-client/gamedata/config/UITexts.jsonc gamedata/config/UITexts.jsonc
+  cp client/gamedata/config/UITexts.jsonc gamedata/config/UITexts.jsonc
 fi
 
 # Copy from Polar emulator (base assets)
 echo "  [copy] Assets from Polar emulator..."
-cp -rn habbinho-emulator/Assets/images/.     gamedata/images/ 2> >(grep -v 'non-portable' >&2 || true)
-cp -rn habbinho-emulator/Assets/badgeparts/. gamedata/c_images/groupbadge/badgeparts/ 2> >(grep -v 'non-portable' >&2 || true)
+cp -rn emulator/Assets/images/.     gamedata/images/ 2> >(grep -v 'non-portable' >&2 || true)
+cp -rn emulator/Assets/badgeparts/. gamedata/c_images/groupbadge/badgeparts/ 2> >(grep -v 'non-portable' >&2 || true)
 
 # Copy additional folders expected by Octane client
 for folder in additions events furniextras navigator reception rules wallet; do
-  cp -rn habbinho-emulator/Assets/images/$folder/     gamedata/images/$folder/ 2> >(grep -v 'non-portable' >&2 || true)
+  cp -rn emulator/Assets/images/$folder/     gamedata/images/$folder/ 2> >(grep -v 'non-portable' >&2 || true)
 done
 
 # === NITRO-ASSETS INTEGRATION ===
@@ -173,11 +173,11 @@ if [ -d "$NITRO_ASSETS_DIR" ] || {
 else
   echo "  [nitro-assets] Usando assets do Polar emulator como fallback"
   echo "  [copy] Assets from Polar emulator..."
-  cp -rn habbinho-emulator/Assets/images/.     gamedata/images/ 2> >(grep -v 'non-portable' >&2 || true)
-  cp -rn habbinho-emulator/Assets/badgeparts/. gamedata/c_images/groupbadge/badgeparts/ 2> >(grep -v 'non-portable' >&2 || true)
+  cp -rn emulator/Assets/images/.     gamedata/images/ 2> >(grep -v 'non-portable' >&2 || true)
+  cp -rn emulator/Assets/badgeparts/. gamedata/c_images/groupbadge/badgeparts/ 2> >(grep -v 'non-portable' >&2 || true)
 
   for folder in additions events furniextras navigator reception rules wallet; do
-    cp -rn habbinho-emulator/Assets/images/$folder/     gamedata/images/$folder/ 2> >(grep -v 'non-portable' >&2 || true)
+    cp -rn emulator/Assets/images/$folder/     gamedata/images/$folder/ 2> >(grep -v 'non-portable' >&2 || true)
   done
 fi
 
@@ -281,7 +281,7 @@ fi
 # Instala os bundles do Octane antes de preencher lacunas com o pack Nitro.
 mkdir -p gamedata/furniture
 for name in landscape bonusbag20_2; do
-  src="habbinho-client/gamedata/furniture/$name.hab"
+  src="client/gamedata/furniture/$name.hab"
   dst="gamedata/furniture/$name.hab"
   if [[ ! -s $dst && -s $src ]]; then
     cp -- "$src" "$dst"
@@ -318,7 +318,7 @@ echo "[5/7] Waiting for Polar emulator to load..."
 
 # Wait up to 5 minutes for Polar to load
 for i in $(seq 1 30); do
-  if docker compose logs habbinho-emulator 2>&1 | grep -q 'Polaris has successfully loaded'; then
+  if docker compose logs emulator 2>&1 | grep -q 'Polaris has successfully loaded'; then
     echo "  [ok] Polar emulator loaded successfully!"
     break
   fi
@@ -326,7 +326,7 @@ for i in $(seq 1 30); do
 done
 
 # Check if we found it
-if docker compose logs habbinho-emulator 2>&1 | grep -q 'Polaris has successfully loaded'; then
+if docker compose logs emulator 2>&1 | grep -q 'Polaris has successfully loaded'; then
   echo "  [ok] Polar emulator loaded successfully!"
 else
   echo "  [warn] Polar still starting (may still work)"
@@ -343,14 +343,14 @@ echo "[6/7] Verifying setup..."
 sleep 3
 
 # Check client configs are generated
-if docker compose exec -T habbinho-client ls /usr/share/nginx/html/configuration/renderer-config.json >/dev/null 2>&1; then
+if docker compose exec -T client ls /usr/share/nginx/html/configuration/renderer-config.json >/dev/null 2>&1; then
   echo "  [ok] renderer-config.json generated"
 else
   echo "  [warn] renderer-config.json not yet generated, waiting..."
   sleep 5
 fi
 
-if docker compose exec -T habbinho-client sh -c '
+if docker compose exec -T client sh -c '
   wget -q -O /dev/null http://127.0.0.1/gamedata/config/FigureData.json &&
   wget -q -O /dev/null http://127.0.0.1/gamedata/config/UITexts.jsonc
 '; then

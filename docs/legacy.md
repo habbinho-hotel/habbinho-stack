@@ -2,13 +2,13 @@
 
 Este guia cobre `docker-compose.yml` e `setup.sh` a partir da raiz do `hotel-stack`. Para novas instalações, veja o [fluxo de imagens e gamedata revisado](../README.md).
 
-Três containers: **db** (MariaDB 11.4), **habbinho-emulator** (Polaris, Java 25) e **habbinho-client** (Octane buildado, servido pelo nginx).
+Três containers: **db** (MariaDB 11.4), **emulator** (Polaris, Java 25) e **client** (Octane buildado, servido pelo nginx).
 Fica de fora tudo o que o All-in-1 Manager instala além disso: Traefik, NGINX no host, PHP, CMS, Gitea, Fail2Ban etc.
 
 ## Subir
 
 ```bash
-./setup.sh                  # clona habbinho-emulator e habbinho-client via SSH, prepara os assets e sobe o Docker
+./setup.sh                  # clona emulator e client via SSH, prepara os assets e sobe o Docker
 ```
 
 Abra `http://localhost:8080`. Na primeira subida o Polaris cria o schema sozinho (migrations automáticas), então não precisa importar SQL.
@@ -68,8 +68,8 @@ docker compose exec db sh -c 'mariadb -uroot -p"$MARIADB_ROOT_PASSWORD" "$MARIAD
 
 ```bash
 docker compose ps                      # estado e healthchecks
-docker compose logs -f habbinho-emulator
-docker compose restart habbinho-emulator
+docker compose logs -f emulator
+docker compose restart emulator
 docker compose down                    # para tudo (dados ficam nos volumes)
 docker compose down -v                 # apaga também banco e segredos
 ```
@@ -80,7 +80,7 @@ Backup do banco (o backup automático do Polaris está desligado porque a imagem
 docker compose exec db sh -c 'mariadb-dump -uroot -p"$MARIADB_ROOT_PASSWORD" "$MARIADB_DATABASE"' > backup.sql
 ```
 
-Atualizar para versões novas: `git -C habbinho-emulator pull`, `git -C habbinho-client pull`, depois `./setup.sh`. As migrations rodam sozinhas.
+Atualizar para versões novas: `git -C emulator pull`, `git -C client pull`, depois `./setup.sh`. As migrations rodam sozinhas.
 
 ## Acessar de outra máquina da rede
 
@@ -89,6 +89,6 @@ No `.env`: `HOTEL_HOST=<IP da máquina>` e `BIND_ADDR=0.0.0.0`; depois `docker c
 ## O que ficou de fora de propósito
 
 - **Câmera e emblemas de grupo gerados pelo emulador**: precisam de chaves em `emulator_settings` e de uma pasta compartilhada de escrita entre emulador e nginx.
-- **HTTPS / domínio / Cloudflare**: no instalador isso é o Traefik. Para produção, ponha um proxy reverso na frente da porta do `habbinho-client` e do `habbinho-emulator` (`/ws` e `/api`) e ajuste `ws.whitelist` no banco.
+- **HTTPS / domínio / Cloudflare**: no instalador isso é o Traefik. Para produção, ponha um proxy reverso na frente da porta do `client` e do `emulator` (`/ws` e `/api`) e ajuste `ws.whitelist` no banco.
 - **CMS** (AtomCMS, EpicNext): a tela de registro/login do próprio Octane já basta para testar.
 - A porta do jogo `3000` (TCP legado) não é publicada; o Octane usa só o WebSocket em `2096`.
